@@ -169,30 +169,9 @@ $user = $user ?? null;
                         </div>
                     </div>
 
-                    <!-- Drppdown Shipping Area -->
-                    <div id="shippingAreaWrapper" style="display:block;">
-                        <div class="form-group mt-3">
-                            <label>
-                                Area Pengiriman
-                                <span class="text-danger">*</span>
-                            </label>
-                            <select
-                                name="shipping_area_id"
-                                id="shipping_area_id"
-                                class="form-control">
-                                <option value="">
-                                    -- Pilih Area --
-                                </option>
-                                <?php foreach($shippingAreas as $area): ?>
-                                    <option
-                                        value="<?= $area->id ?>"
-                                        data-cost="<?= $area->ongkir ?>"
-                                        <?= (string) (old('shipping_area_id') ?? ($savedAreaId ?? '')) === (string) $area->id ? 'selected' : '' ?>>
-                                        <?= esc($area->area_name) ?>
-                                    </option>
-                                <?php endforeach; ?>
-                            </select>
-                        </div>
+                    <div id="shippingQuoteNotice" class="alert alert-info mt-3" style="display:none;">
+                        <strong>Perhitungan pengiriman otomatis</strong>
+                        <div id="shippingQuoteText"></div>
                     </div>
 
                     <!-- Metode Pembayaran -->
@@ -455,7 +434,6 @@ document.getElementById('checkoutForm').addEventListener('submit', function() {
 
 const pickupRadio = document.getElementById('pickup');
 const deliveryRadio = document.getElementById('delivery');
-
 const deliveryFields = document.getElementById('deliveryFields');
 const shippingRow = document.getElementById('shippingRow');
 const alamatField = document.getElementById("alamat_pengiriman");
@@ -463,51 +441,53 @@ const alamatField = document.getElementById("alamat_pengiriman");
 const subtotal = <?= (int) $total ?>;
 const handlingFee = <?= (int) $handlingFee ?>;
 const diskon = <?= (int) ($diskon ?? 0) ?>;
-const shippingSelect = document.getElementById('shipping_area_id');
+const deliveryQuote = <?= json_encode($deliveryPreview, JSON_UNESCAPED_SLASHES) ?>;
+const deliveryQuoteError = <?= json_encode($deliveryPreviewError, JSON_UNESCAPED_SLASHES) ?>;
+
 function updateDeliveryUI(){
     let shipping = 0;
     const isDelivery = deliveryRadio.checked;
-    document.getElementById('shippingAreaWrapper').style.display = isDelivery ? 'block' : 'none';
-    shippingSelect.disabled = !isDelivery;
+    const notice = document.getElementById('shippingQuoteNotice');
+    const noticeText = document.getElementById('shippingQuoteText');
 
-    if(deliveryRadio.checked){
+    if (isDelivery) {
         deliveryFields.style.display = '';
         shippingRow.style.display = '';
         alamatField.required = true;
-        shipping =
-            Number(
-                shippingSelect.options[
-                    shippingSelect.selectedIndex
-                ].dataset.cost || 0
-            );
-
-    }else{
+        notice.style.display = '';
+        if (deliveryQuote) {
+            shipping = Number(deliveryQuote.shipping_cost || 0);
+            noticeText.textContent = 'Jarak rute: ' + Number(deliveryQuote.distance_km).toLocaleString('id-ID') +
+                ' km. Ongkir: Rp ' + shipping.toLocaleString('id-ID') +
+                (deliveryQuote.requires_minimum_order ? '. Minimum belanja produk Rp ' +
+                    Number(deliveryQuote.minimum_order).toLocaleString('id-ID') + ' untuk jarak di atas 6 km.' : '') +
+                (shipping === 0 ? ' (gratis ongkir dalam radius 1 km).' : '');
+        } else {
+            notice.className = 'alert alert-warning mt-3';
+            noticeText.textContent = deliveryQuoteError || 'Titik alamat belum tersedia atau layanan rute belum dikonfigurasi. Lengkapi koordinat alamat di profil atau pilih Pickup.';
+        }
+    } else {
         deliveryFields.style.display = 'none';
         shippingRow.style.display = 'none';
         alamatField.required = false;
+        notice.style.display = 'none';
     }
-        document.getElementById("handlingFee").innerHTML =
+
+    document.getElementById("handlingFee").textContent =
         "Rp " + handlingFee.toLocaleString('id-ID');
+    document.getElementById("shippingCost").textContent =
+        "Rp " + shipping.toLocaleString('id-ID');
 
-        document.getElementById("shippingCost").innerHTML =
-            "Rp " + shipping.toLocaleString('id-ID');
-
-        const grandTotal = subtotal + handlingFee + shipping - diskon;
-
-        document.getElementById("discountRow").style.display =
-            diskon > 0 ? "" : "none";
-
-        document.getElementById("discountAmount").innerHTML =
-            "Rp " + diskon.toLocaleString('id-ID');
-
-        document.getElementById("grandTotal").innerHTML =
-            "Rp " + grandTotal.toLocaleString('id-ID');
+    const grandTotal = subtotal + handlingFee + shipping - diskon;
+    document.getElementById("discountRow").style.display = diskon > 0 ? "" : "none";
+    document.getElementById("discountAmount").textContent =
+        "Rp " + diskon.toLocaleString('id-ID');
+    document.getElementById("grandTotal").textContent =
+        "Rp " + grandTotal.toLocaleString('id-ID');
 }
 
 pickupRadio.addEventListener('change', updateDeliveryUI);
 deliveryRadio.addEventListener('change', updateDeliveryUI);
-shippingSelect.addEventListener('change', updateDeliveryUI);
-
 updateDeliveryUI();
 </script>
 
