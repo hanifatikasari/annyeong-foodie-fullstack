@@ -99,6 +99,14 @@ $currentAdminSubMenu = $currentAdminSubMenu ?? '';
                             <p>Handling Fee</p>
                         </a>
                     </li>
+
+                    <li class="nav-item">
+                        <a href="<?= site_url('admin/settings/delivery') ?>"
+                        class="nav-link <?= ($currentAdminSubMenu == 'delivery_setting') ? 'active' : '' ?>">
+                            <i class="nav-icon fas fa-route"></i>
+                            <p>Smart Delivery</p>
+                        </a>
+                    </li>
                     
                     <li class="nav-item">
                         <a href="<?= site_url('admin/promo') ?>"
