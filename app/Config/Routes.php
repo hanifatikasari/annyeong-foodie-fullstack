@@ -255,6 +255,8 @@ $routes->group('admin', ['filter' => 'authAdmin:admin,pemilik,gudang,produksi,pe
 
         $routes->get('handling-fee', 'Admin\SettingsController::handlingFee');
         $routes->post('handling-fee/save', 'Admin\SettingsController::saveHandlingFee');
+        $routes->get('delivery', 'Admin\SettingsController::delivery');
+        $routes->post('delivery/save', 'Admin\SettingsController::saveDelivery');
     });
     // --- NOTIFICATIONS ---
     $routes->group('notifications', function($routes) {
