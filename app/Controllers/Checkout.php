@@ -108,6 +108,34 @@ class Checkout extends BaseController
             }
         }  
 
+        // Preview ongkir di halaman checkout menggunakan sumber hitung yang sama dengan process().
+        $this->data['deliveryPreview'] = null;
+        $this->data['deliveryPreviewError'] = null;
+        if (delivery_valid_coordinates($user->latitude ?? null, $user->longitude ?? null)) {
+            $deliverySettings = (object) [
+                'origin_latitude' => $settingModel->getValue('delivery_origin_latitude', '-7.1007242'),
+                'origin_longitude' => $settingModel->getValue('delivery_origin_longitude', '109.9178298'),
+                'fuel_efficiency' => $settingModel->getValue('delivery_fuel_efficiency', 41),
+                'fuel_price' => $settingModel->getValue('delivery_fuel_price', 10000),
+                'free_radius_km' => $settingModel->getValue('delivery_free_radius_km', 1),
+                'max_radius_km' => $settingModel->getValue('delivery_max_radius_km', 18),
+                'long_distance_km' => $settingModel->getValue('delivery_long_distance_km', 6),
+                'minimum_order' => $settingModel->getValue('delivery_minimum_order', 30000),
+                'maintenance_per_km' => $settingModel->getValue('delivery_maintenance_per_km', 100),
+                'rounding' => $settingModel->getValue('delivery_rounding', 500),
+                'api_key' => $settingModel->getValue('delivery_geoapify_api_key', ''),
+            ];
+            try {
+                $this->data['deliveryPreview'] = (new \\App\\Libraries\\BatterbitDelivery())->calculate(
+                    (float) $user->latitude,
+                    (float) $user->longitude,
+                    $deliverySettings
+                );
+            } catch (\\Throwable $e) {
+                $this->data['deliveryPreviewError'] = $e->getMessage();
+            }
+        }
+
         //settingan disable/enable metode pembayaran
         $this->data['enableMidtrans'] =
             (bool) $settingModel->getValue(
