@@ -157,6 +157,12 @@ $user = $user ?? $currentUser ?? null;
                                                     <button type="button" id="btnSearchAddress" class="btn btn-outline-primary"><i class="fa fa-search"></i> Cari</button>
                                                 </div>
                                             </div>
+                                            <div class="d-flex flex-wrap align-items-center mb-2" style="gap:8px;">
+                                                <button type="button" id="btnCurrentLocation" class="btn btn-sm btn-outline-success">
+                                                    <i class="fa fa-crosshairs mr-1"></i> Gunakan Lokasi Saya
+                                                </button>
+                                                <small class="text-muted">Izinkan akses lokasi pada browser saat diminta.</small>
+                                            </div>
                                             <div id="addressSearchStatus" class="small text-muted mb-2" aria-live="polite"></div>
                                             <div id="addressSearchResults" class="list-group mb-3"></div>
                                             <div id="deliveryMap" style="height:350px;width:100%;border-radius:8px;z-index:1;"></div>
@@ -335,6 +341,46 @@ document.getElementById('avatarInput').addEventListener('change', function() {
         setPoint(event.latlng.lat, event.latlng.lng);
     });
 
+    function useCurrentLocation() {
+        if (!navigator.geolocation) {
+            statusEl.textContent = 'Browser ini tidak mendukung fitur lokasi. Silakan cari alamat atau pilih pin secara manual.';
+            return;
+        }
+
+        var button = document.getElementById('btnCurrentLocation');
+        button.disabled = true;
+        button.innerHTML = '<i class="fa fa-spinner fa-spin mr-1"></i> Mengambil lokasi...';
+        statusEl.textContent = 'Meminta izin lokasi perangkat...';
+
+        navigator.geolocation.getCurrentPosition(function (position) {
+            var lat = position.coords.latitude;
+            var lng = position.coords.longitude;
+            var accuracy = Math.round(position.coords.accuracy || 0);
+            setPoint(lat, lng, 'Lokasi perangkat terdeteksi');
+            map.setView([lat, lng], 18);
+            statusEl.textContent = 'Lokasi berhasil diambil. Perkiraan akurasi ±' + accuracy +
+                ' meter. Periksa kembali pin sebelum menyimpan profil.';
+            button.disabled = false;
+            button.innerHTML = '<i class="fa fa-crosshairs mr-1"></i> Gunakan Lokasi Saya';
+        }, function (error) {
+            var message = 'Lokasi tidak berhasil diambil.';
+            if (error.code === error.PERMISSION_DENIED) {
+                message = 'Izin lokasi ditolak. Aktifkan izin lokasi untuk situs ini pada pengaturan browser.';
+            } else if (error.code === error.POSITION_UNAVAILABLE) {
+                message = 'Lokasi perangkat tidak tersedia. Aktifkan GPS atau coba di luar ruangan.';
+            } else if (error.code === error.TIMEOUT) {
+                message = 'Permintaan lokasi terlalu lama. Coba tekan tombol lagi.';
+            }
+            statusEl.textContent = message;
+            button.disabled = false;
+            button.innerHTML = '<i class="fa fa-crosshairs mr-1"></i> Gunakan Lokasi Saya';
+        }, {
+            enableHighAccuracy: true,
+            timeout: 15000,
+            maximumAge: 0
+        });
+    }
+
     function renderResults(items) {
         resultsEl.innerHTML = '';
         if (!items || !items.length) {
@@ -380,6 +426,7 @@ document.getElementById('avatarInput').addEventListener('change', function() {
         });
     }
 
+    document.getElementById('btnCurrentLocation').addEventListener('click', useCurrentLocation);
     document.getElementById('btnSearchAddress').addEventListener('click', searchAddress);
     searchInput.addEventListener('keydown', function (event) {
         if (event.key === 'Enter') {
