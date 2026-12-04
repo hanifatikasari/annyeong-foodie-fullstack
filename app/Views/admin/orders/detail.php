@@ -47,8 +47,26 @@
                                 <?php if (!empty($order->shipping_city) || !empty($order->shipping_province)): ?>
                                     <br><?= esc(trim(($order->shipping_city ?? '') . ', ' . ($order->shipping_province ?? '') . ' ' . ($order->shipping_postal_code ?? ''), ' ,')) ?>
                                 <?php endif; ?>
-                                <?php if ($navUrl): ?>
-                                    <br><a href="<?= esc($navUrl, 'attr') ?>" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-outline-primary mt-1"><i class="fa fa-map-marker"></i> Buka Navigasi Google Maps</a>
+                                <?php if ($order->delivery_type === 'delivery' && !empty($order->shipping_latitude) && !empty($order->shipping_longitude)): ?>
+                                    <br><strong>Titik lokasi pengiriman:</strong>
+                                    <div class="small text-muted">
+                                        <?= esc(number_format((float) $order->shipping_latitude, 7, '.', '')) ?>,
+                                        <?= esc(number_format((float) $order->shipping_longitude, 7, '.', '')) ?>
+                                    </div>
+                                    <a href="<?= esc($navUrl ?? ('https://www.google.com/maps/dir/?api=1&destination=' . rawurlencode($order->shipping_latitude . ',' . $order->shipping_longitude)), 'attr') ?>" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-outline-primary mt-1">
+                                        <i class="fa fa-map-marker"></i> Navigasi ke Titik Pengiriman
+                                    </a>
+                                <?php elseif ($navUrl): ?>
+                                    <br><a href="<?= esc($navUrl, 'attr') ?>" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-outline-primary mt-1"><i class="fa fa-map-marker"></i> Buka Referensi Lokasi</a>
+                                <?php endif; ?>
+
+                                <?php if (!empty($order->shipping_gmaps_link)): ?>
+                                    <div class="mt-2 small">
+                                        <strong>Link Google Maps dari pelanggan (referensi opsional):</strong><br>
+                                        <a href="<?= esc($order->shipping_gmaps_link, 'attr') ?>" target="_blank" rel="noopener noreferrer">
+                                            Lihat link yang diberikan pelanggan
+                                        </a>
+                                    </div>
                                 <?php endif; ?>
                             </div>
                             
