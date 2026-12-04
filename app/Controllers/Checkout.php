@@ -126,12 +126,12 @@ class Checkout extends BaseController
                 'api_key' => $settingModel->getValue('delivery_geoapify_api_key', ''),
             ];
             try {
-                $this->data['deliveryPreview'] = (new \\App\\Libraries\\BatterbitDelivery())->calculate(
+                $this->data['deliveryPreview'] = (new \App\Libraries\BatterbitDelivery())->calculate(
                     (float) $user->latitude,
                     (float) $user->longitude,
                     $deliverySettings
                 );
-            } catch (\\Throwable $e) {
+            } catch (\Throwable $e) {
                 $this->data['deliveryPreviewError'] = $e->getMessage();
             }
         }
