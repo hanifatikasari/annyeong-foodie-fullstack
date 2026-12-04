@@ -94,13 +94,15 @@ if (! function_exists('delivery_build_maps_url')) {
      */
     function delivery_build_maps_url($lat, $lng, ?string $gmapsLink = null): ?string
     {
-        if (delivery_valid_coordinates($lat, $lng)) {
-            return 'https://www.google.com/maps/dir/?api=1&destination='
-                . number_format((float) $lat, 7, '.', '') . ','
-                . number_format((float) $lng, 7, '.', '');
+        // Koordinat snapshot adalah sumber utama navigasi. Jangan fallback ke link profil
+        // karena link tersebut bisa sudah tidak sesuai dengan pin yang dipakai menghitung ongkir.
+        if (! delivery_valid_coordinates($lat, $lng)) {
+            return null;
         }
 
-        return delivery_normalize_gmaps_url($gmapsLink);
+        return 'https://www.google.com/maps/dir/?api=1&destination='
+            . number_format((float) $lat, 7, '.', '') . ','
+            . number_format((float) $lng, 7, '.', '');
     }
 }
 
