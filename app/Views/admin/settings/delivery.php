@@ -43,8 +43,8 @@
                             <label for="api_key">Geoapify API Key</label>
                             <input class="form-control" type="password" id="api_key" name="api_key"
                                    value="<?= esc($settings['api_key'] ?? '') ?>" autocomplete="new-password"
-                                   placeholder="Masukkan API key Geoapify">
-                            <small class="text-muted">Buat API key di Geoapify. Key digunakan hanya oleh backend untuk menghitung rute.</small>
+                                   placeholder="<?= !empty($hasApiKey) ? 'API key sudah tersimpan. Isi hanya jika ingin menggantinya.' : 'Masukkan API key Geoapify' ?>">
+                            <small class="text-muted">Buat API key di Geoapify. Key digunakan hanya oleh backend untuk menghitung rute. Kosongkan jika tidak ingin mengganti key yang sudah tersimpan.</small>
                         </div>
                     </div>
                     <div class="alert alert-info mb-0">
