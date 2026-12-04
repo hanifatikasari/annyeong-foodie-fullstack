@@ -395,7 +395,8 @@ class Checkout extends BaseController
 
             $hasCoords = delivery_valid_coordinates($user->latitude ?? null, $user->longitude ?? null);
 
-            $shippingAddress = trim(strip_tags((string) $this->request->getPost('alamat_pengiriman')));
+            // Alamat dan koordinat harus berasal dari profil yang sama agar snapshot transaksi konsisten.
+            $shippingAddress = trim(strip_tags((string) ($user->address ?? '')));
 
             $snapshot['shipping_area_name']   = null;
             $snapshot['shipping_province']    = $user->province;
