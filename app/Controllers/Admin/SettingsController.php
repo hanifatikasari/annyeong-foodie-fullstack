@@ -121,10 +121,13 @@ class SettingsController extends BaseController
         foreach ($keys as $field => $key) {
             $settings[$field] = $this->settingModel->getValue($key, '');
         }
+        $hasApiKey = trim((string) ($settings['api_key'] ?? '')) !== '';
+        $settings['api_key'] = ''; // Jangan pernah mengirim nilai rahasia kembali ke HTML.
         return view('admin/settings/delivery', [
             'title' => 'Smart Delivery',
             'currentAdminSubMenu' => 'delivery_setting',
             'settings' => $settings,
+            'hasApiKey' => $hasApiKey,
         ]);
     }
 
