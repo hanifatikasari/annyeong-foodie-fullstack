@@ -53,6 +53,10 @@ class PenjualanModel extends Model
         'shipping_latitude',
         'shipping_longitude',
         'shipping_gmaps_link',
+        'shipping_distance_km',
+        'shipping_fuel_cost',
+        'shipping_operational_cost',
+        'shipping_rate_source',
     ];
 
     // ----------------------------------------------------------------

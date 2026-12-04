@@ -262,7 +262,8 @@ class Account extends BaseController
             'provinsi'   => 'required|in_list[' . implode(',', $provinceOptions) . ']',
             'kota'       => 'required|in_list[' . implode(',', $cityOptions) . ']',
             'kode_pos'   => 'required|in_list[' . implode(',', $postalCodeOptions) . ']',
-            'shipping_area_id' => 'required|is_natural_no_zero',
+            'latitude' => 'required|decimal|greater_than_equal_to[-90]|less_than_equal_to[90]',
+            'longitude' => 'required|decimal|greater_than_equal_to[-180]|less_than_equal_to[180]',
         ];
 
         if (!$this->validate($rules)) {
@@ -273,22 +274,11 @@ class Account extends BaseController
 
             $db = \Config\Database::connect();
 
-        // Pastikan area yang dipilih benar-benar ada dan aktif.
-        // Validasi ini penting karena dropdown bisa dimanipulasi.
-        $areaId = (int) $this->request->getPost('shipping_area_id');
-
-        $area = $db->table('m_shipping_area')
-            ->where('id', $areaId)
-            ->where('is_active', 1)
-            ->get()
-            ->getRow();
-
-        if (!$area) {
-            return redirect()->back()
-                ->withInput()
-                ->with('errors', [
-                    'Area pengiriman tidak valid atau sudah tidak aktif.',
-                ]);
+        helper('delivery');
+        if (!delivery_valid_coordinates($this->request->getPost('latitude'), $this->request->getPost('longitude'))) {
+            return redirect()->back()->withInput()->with('errors', [
+                'Tentukan titik lokasi pengiriman pada peta sebelum menyimpan profil.',
+            ]);
         }
 
         // Validasi link Google Maps manual (fallback lokasi)
@@ -312,7 +302,8 @@ class Account extends BaseController
             'last_name'   => $this->request->getPost('last_name') ?? '',
             'phone'       => $this->request->getPost('phone') ?? '',
             'address'     => $this->request->getPost('alamat') ?? '',
-            'shipping_area_id' => $areaId,
+            'latitude'    => (float) $this->request->getPost('latitude'),
+            'longitude'   => (float) $this->request->getPost('longitude'),
             'gmaps'       => $gmapsLink, // form: gmaps_link → DB: gmaps (sudah divalidasi)
             'city'        => $this->request->getPost('kota') ?? '',        // form: kota    → DB: city
             'province'    => $this->request->getPost('provinsi') ?? '',    // form: provinsi → DB: province
@@ -357,6 +348,70 @@ class Account extends BaseController
      * Semua respons menyertakan token CSRF terbaru karena Config\Security::$regenerate = true
      * (token berubah setelah setiap POST yang lolos filter).
      */
+    /**
+     * Proxy pencarian alamat Geoapify. API key hanya digunakan di server.
+     */
+    public function searchAddress()
+    {
+        if (!$this->auth->loggedIn()) {
+            return $this->response->setStatusCode(401)->setJSON(['results' => []]);
+        }
+
+        $query = trim((string) $this->request->getGet('q'));
+        if (mb_strlen($query) < 3 || mb_strlen($query) > 180) {
+            return $this->response->setJSON(['results' => []]);
+        }
+
+        $apiKey = trim((string) model('SettingModel')->getValue('delivery_geoapify_api_key', ''));
+        if ($apiKey === '') {
+            return $this->response->setStatusCode(503)->setJSON([
+                'message' => 'Pencarian alamat belum tersedia. Admin perlu mengisi Geoapify API Key.',
+                'results' => [],
+            ]);
+        }
+
+        $url = 'https://api.geoapify.com/v1/geocode/autocomplete?text='
+            . rawurlencode($query)
+            . '&filter=countrycode:id&limit=5&format=json&apiKey=' . rawurlencode($apiKey);
+
+        try {
+            $client = \Config\Services::curlrequest([
+                'timeout' => 10,
+                'connect_timeout' => 4,
+                'http_errors' => false,
+            ]);
+            $response = $client->get($url, ['headers' => ['Accept' => 'application/json']]);
+            if ($response->getStatusCode() !== 200) {
+                return $this->response->setStatusCode(502)->setJSON([
+                    'message' => 'Pencarian alamat gagal. Coba lagi beberapa saat.',
+                    'results' => [],
+                ]);
+            }
+
+            $payload = json_decode((string) $response->getBody(), true);
+            $results = [];
+            foreach (($payload['results'] ?? []) as $item) {
+                if (!isset($item['lat'], $item['lon']) || !is_numeric($item['lat']) || !is_numeric($item['lon'])) {
+                    continue;
+                }
+                $results[] = [
+                    'label' => (string) ($item['formatted'] ?? $item['address_line1'] ?? 'Lokasi ditemukan'),
+                    'latitude' => (float) $item['lat'],
+                    'longitude' => (float) $item['lon'],
+                ];
+            }
+
+            return $this->response->setHeader('Cache-Control', 'no-store')->setJSON([
+                'results' => $results,
+            ]);
+        } catch (\Throwable $e) {
+            return $this->response->setStatusCode(502)->setJSON([
+                'message' => 'Layanan pencarian alamat sedang tidak dapat dihubungi.',
+                'results' => [],
+            ]);
+        }
+    }
+
     private function locationResponse(array $payload, int $status = 200)
     {
         $payload['csrf'] = ['name' => csrf_token(), 'hash' => csrf_hash()];

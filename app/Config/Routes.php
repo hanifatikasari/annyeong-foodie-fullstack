@@ -255,6 +255,8 @@ $routes->group('admin', ['filter' => 'authAdmin:admin,pemilik,gudang,produksi,pe
 
         $routes->get('handling-fee', 'Admin\SettingsController::handlingFee');
         $routes->post('handling-fee/save', 'Admin\SettingsController::saveHandlingFee');
+        $routes->get('delivery', 'Admin\SettingsController::delivery');
+        $routes->post('delivery/save', 'Admin\SettingsController::saveDelivery');
     });
     // --- NOTIFICATIONS ---
     $routes->group('notifications', function($routes) {
@@ -339,6 +341,7 @@ $routes->post('midtrans/notification', 'MidtransNotification::handle');
 
         $routes->get('profile', 'Account::profile');
         $routes->post('profile/update', 'Account::updateProfile');
+        $routes->get('profile/search-address', 'Account::searchAddress');
         $routes->get('track', 'Track::index');
         $routes->post('reviews/submit', 'Account::submitReview');
 

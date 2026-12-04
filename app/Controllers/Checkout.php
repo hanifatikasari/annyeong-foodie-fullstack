@@ -108,6 +108,34 @@ class Checkout extends BaseController
             }
         }  
 
+        // Preview ongkir di halaman checkout menggunakan sumber hitung yang sama dengan process().
+        $this->data['deliveryPreview'] = null;
+        $this->data['deliveryPreviewError'] = null;
+        if (delivery_valid_coordinates($user->latitude ?? null, $user->longitude ?? null)) {
+            $deliverySettings = (object) [
+                'origin_latitude' => $settingModel->getValue('delivery_origin_latitude', '-7.1007242'),
+                'origin_longitude' => $settingModel->getValue('delivery_origin_longitude', '109.9178298'),
+                'fuel_efficiency' => $settingModel->getValue('delivery_fuel_efficiency', 41),
+                'fuel_price' => $settingModel->getValue('delivery_fuel_price', 10000),
+                'free_radius_km' => $settingModel->getValue('delivery_free_radius_km', 1),
+                'max_radius_km' => $settingModel->getValue('delivery_max_radius_km', 18),
+                'long_distance_km' => $settingModel->getValue('delivery_long_distance_km', 6),
+                'minimum_order' => $settingModel->getValue('delivery_minimum_order', 30000),
+                'maintenance_per_km' => $settingModel->getValue('delivery_maintenance_per_km', 100),
+                'rounding' => $settingModel->getValue('delivery_rounding', 500),
+                'api_key' => $settingModel->getValue('delivery_geoapify_api_key', ''),
+            ];
+            try {
+                $this->data['deliveryPreview'] = (new \App\Libraries\BatterbitDelivery())->calculate(
+                    (float) $user->latitude,
+                    (float) $user->longitude,
+                    $deliverySettings
+                );
+            } catch (\Throwable $e) {
+                $this->data['deliveryPreviewError'] = $e->getMessage();
+            }
+        }
+
         //settingan disable/enable metode pembayaran
         $this->data['enableMidtrans'] =
             (bool) $settingModel->getValue(
@@ -197,10 +225,6 @@ class Checkout extends BaseController
                 'rules' => 'required|min_length[10]|max_length[500]',
                 'label' => 'Alamat Pengiriman'
             ];
-            $rules['shipping_area_id'] = [
-                'rules' => 'required|is_natural_no_zero',
-                'label' => 'Area Pengiriman'
-            ];
         }
 
         if (!$this->validate($rules)) {
@@ -220,20 +244,56 @@ class Checkout extends BaseController
         );
         $shippingAreaId = null;
         $shippingCost = 0;
-        if ($deliveryType === 'delivery') {
-            $shippingAreaId = (int) $this->request->getPost('shipping_area_id');
-            $shippingArea   = delivery_find_active_area($shippingAreaId); // ada + aktif + tidak terhapus
+        $deliveryQuote = null;
 
-            if (!$shippingArea) {
-                return redirect()->back()
-                    ->withInput()
-                    ->with(
-                        'error',
-                        'Area pengiriman tidak valid.'
-                    );
+        // Subtotal dihitung di server sebelum validasi minimum belanja jarak jauh.
+        $subtotal = 0;
+        foreach ($cart as $item) {
+            $subtotal += (int) $item['price'] * (int) $item['qty'];
+        }
+
+        if ($deliveryType === 'delivery') {
+            $deliverySettings = (object) [
+                'origin_latitude' => $settingModel->getValue('delivery_origin_latitude', '-7.1007242'),
+                'origin_longitude' => $settingModel->getValue('delivery_origin_longitude', '109.9178298'),
+                'fuel_efficiency' => $settingModel->getValue('delivery_fuel_efficiency', 41),
+                'fuel_price' => $settingModel->getValue('delivery_fuel_price', 10000),
+                'free_radius_km' => $settingModel->getValue('delivery_free_radius_km', 1),
+                'max_radius_km' => $settingModel->getValue('delivery_max_radius_km', 18),
+                'long_distance_km' => $settingModel->getValue('delivery_long_distance_km', 6),
+                'minimum_order' => $settingModel->getValue('delivery_minimum_order', 30000),
+                'maintenance_per_km' => $settingModel->getValue('delivery_maintenance_per_km', 100),
+                'rounding' => $settingModel->getValue('delivery_rounding', 500),
+                'api_key' => $settingModel->getValue('delivery_geoapify_api_key', ''),
+            ];
+
+            $userForRoute = \Config\Database::connect()->table('users')
+                ->where('id', $this->currentUser->id)->get()->getRow();
+
+            if (!$userForRoute || !delivery_valid_coordinates($userForRoute->latitude ?? null, $userForRoute->longitude ?? null)) {
+                return redirect()->back()->withInput()->with('error',
+                    'Titik lokasi pengiriman belum tersimpan. Lengkapi koordinat alamat di profil sebelum memilih Delivery.');
             }
 
-            $shippingCost = (int)$shippingArea->ongkir;
+            try {
+                $deliveryQuote = (new \App\Libraries\BatterbitDelivery())->calculate(
+                    (float) $userForRoute->latitude,
+                    (float) $userForRoute->longitude,
+                    $deliverySettings
+                );
+            } catch (\DomainException | \InvalidArgumentException | \RuntimeException $e) {
+                return redirect()->back()->withInput()->with('error', $e->getMessage());
+            }
+
+            if ($deliveryQuote['requires_minimum_order'] && $subtotal < $deliveryQuote['minimum_order']) {
+                return redirect()->back()->withInput()->with('error',
+                    'Untuk pengiriman lebih dari 6 km, minimum belanja produk adalah Rp'
+                    . number_format($deliveryQuote['minimum_order'], 0, ',', '.') . '. Subtotal Anda Rp'
+                    . number_format($subtotal, 0, ',', '.') . '.');
+            }
+
+            $shippingCost = (int) $deliveryQuote['shipping_cost'];
+            // shipping_area_id dipertahankan nullable untuk kompatibilitas data transaksi lama.
         }
 
         $enableMidtrans =
@@ -308,6 +368,10 @@ class Checkout extends BaseController
             'shipping_latitude'        => null,
             'shipping_longitude'       => null,
             'shipping_gmaps_link'      => null,
+            'shipping_distance_km'     => $deliveryQuote['distance_km'] ?? null,
+            'shipping_fuel_cost'       => $deliveryQuote['fuel_cost'] ?? null,
+            'shipping_operational_cost' => $deliveryQuote['operational_cost'] ?? null,
+            'shipping_rate_source'     => $deliveryQuote['rate_source'] ?? null,
         ];
 
         if ($deliveryType === 'delivery') {
@@ -331,9 +395,10 @@ class Checkout extends BaseController
 
             $hasCoords = delivery_valid_coordinates($user->latitude ?? null, $user->longitude ?? null);
 
-            $shippingAddress = trim(strip_tags((string) $this->request->getPost('alamat_pengiriman')));
+            // Alamat dan koordinat harus berasal dari profil yang sama agar snapshot transaksi konsisten.
+            $shippingAddress = trim(strip_tags((string) ($user->address ?? '')));
 
-            $snapshot['shipping_area_name']   = $shippingArea->area_name;
+            $snapshot['shipping_area_name']   = null;
             $snapshot['shipping_province']    = $user->province;
             $snapshot['shipping_city']        = $user->city;
             $snapshot['shipping_postal_code'] = $user->postal_code;
@@ -343,11 +408,6 @@ class Checkout extends BaseController
         } else {
             // Pickup: tanpa alamat/area/lokasi. Ongkir tetap 0 (shippingCost sudah 0 di atas).
             $shippingAddress = 'Pickup di toko';
-        }
-
-        $subtotal = 0;
-        foreach ($cart as $item) {
-            $subtotal += (int) $item['price'] * (int) $item['qty'];
         }
 
         // Hitung ulang promo di server.
