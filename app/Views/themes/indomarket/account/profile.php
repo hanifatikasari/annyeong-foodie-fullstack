@@ -1,6 +1,8 @@
 <?= $this->extend('themes/indomarket/layout') ?>
 <?= $this->section('content') ?>
 
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+
 <?php
 /**
  * FIX ISSUE #8: Null guards — $user bisa null saat pertama kali
@@ -143,140 +145,36 @@ $user = $user ?? $currentUser ?? null;
                                     </div>
                                 </div>
 
-                                <!-- Area Pengiriman (Sebelah Kiri) -->
-                                <div class="col-md-6">
-                                    <div class="form-group mb-3">
-                                        <label for="shipping_area_id">
-                                            Area Pengiriman <span class="text-danger">*</span>
-                                        </label>
-                                        <select id="shipping_area_id" name="shipping_area_id" class="form-control" required>
-                                            <option value="">-- Pilih Area Pengiriman --</option>
-                                            <?php foreach (($shippingAreas ?? []) as $area): ?>
-                                                <option
-                                                    value="<?= esc($area->id) ?>"
-                                                    <?= (string) old(
-                                                        'shipping_area_id',
-                                                        $user->shipping_area_id ?? ''
-                                                    ) === (string) $area->id ? 'selected' : '' ?>
-                                                >
-                                                    <?= esc($area->area_name) ?> — Rp <?= number_format($area->ongkir, 0, ',', '.') ?>
-                                                </option>
-                                            <?php endforeach; ?>
-                                        </select>
+                                <!-- Titik lokasi untuk Smart Delivery -->
+                                <div class="col-12">
+                                    <div class="card border mb-3">
+                                        <div class="card-body">
+                                            <h6 class="font-weight-bold mb-2"><i class="fa fa-map-marker-alt mr-1"></i> Titik Lokasi Pengiriman <span class="text-danger">*</span></h6>
+                                            <p class="small text-muted mb-3">Cari alamat, pilih hasil pencarian, lalu geser pin atau klik peta untuk memastikan titik rumah tepat. Ongkir dihitung berdasarkan rute jalan dari rumah produksi Batterbit.</p>
+                                            <div class="input-group mb-2">
+                                                <input type="text" id="addressSearch" class="form-control" placeholder="Cari nama jalan, desa, perumahan, atau patokan...">
+                                                <div class="input-group-append">
+                                                    <button type="button" id="btnSearchAddress" class="btn btn-outline-primary"><i class="fa fa-search"></i> Cari</button>
+                                                </div>
+                                            </div>
+                                            <div id="addressSearchStatus" class="small text-muted mb-2" aria-live="polite"></div>
+                                            <div id="addressSearchResults" class="list-group mb-3"></div>
+                                            <div id="deliveryMap" style="height:350px;width:100%;border-radius:8px;z-index:1;"></div>
+                                            <input type="hidden" id="latitude" name="latitude" value="<?= esc(old('latitude', $user->latitude ?? '')) ?>" required>
+                                            <input type="hidden" id="longitude" name="longitude" value="<?= esc(old('longitude', $user->longitude ?? '')) ?>" required>
+                                            <div class="small mt-2 text-muted" id="selectedCoordinates">
+                                                <?php if (!empty($user->latitude) && !empty($user->longitude)): ?>
+                                                    Lokasi tersimpan: <?= esc($user->latitude) ?>, <?= esc($user->longitude) ?>
+                                                <?php else: ?>
+                                                    Belum ada titik lokasi yang dipilih.
+                                                <?php endif; ?>
+                                            </div>
+                                            <small class="text-muted d-block mt-1">Tips: titik pin harus berada di lokasi rumah/penerima, bukan hanya nama desa atau kecamatan.</small>
+                                        </div>
                                     </div>
                                 </div>
 
-                                <script>
-                                (function () {
-                                    var box      = document.getElementById('locationSection');
-                                    var btn      = document.getElementById('btnUseLocation');
-                                    var statusEl = document.getElementById('locationStatus');
-                                    var savedEl  = document.getElementById('hasSavedCoords');
-                                    if (!box || !btn || !statusEl || !savedEl) { return; }
 
-                                    var url      = box.getAttribute('data-url');
-                                    var csrfName = box.getAttribute('data-csrf-name');
-                                    var csrfHash = box.getAttribute('data-csrf-hash');
-
-                                    var geoErrors = {
-                                        1: 'Izin lokasi ditolak. Aktifkan izin lokasi untuk situs ini di pengaturan browser, lalu coba lagi.',
-                                        2: 'Lokasi perangkat tidak tersedia. Pastikan GPS/layanan lokasi aktif, atau gunakan link Google Maps.',
-                                        3: 'Waktu pencarian lokasi habis. Coba lagi di tempat dengan sinyal lebih baik.'
-                                    };
-
-                                    function setStatus(message, type) {
-                                        var cls = { ok: 'text-success', err: 'text-danger', wait: 'text-muted' }[type] || 'text-muted';
-                                        statusEl.className = 'ml-2 small ' + cls;
-                                        statusEl.textContent = message;
-                                    }
-
-                                    function showSaved(mapsUrl) {
-                                        setStatus('Lokasi berhasil disimpan. ', 'ok');
-                                        if (typeof mapsUrl === 'string' && mapsUrl.indexOf('https://www.google.com/maps/') === 0) {
-                                            var a = document.createElement('a');
-                                            a.href = mapsUrl;
-                                            a.target = '_blank';
-                                            a.rel = 'noopener noreferrer';
-                                            a.textContent = 'Lihat di Google Maps';
-                                            statusEl.appendChild(a);
-                                        }
-                                    }
-
-                                    // Config\Security::$regenerate = true: token berubah setelah tiap POST.
-                                    // Perbarui semua field CSRF di halaman agar form profil tidak kedaluwarsa.
-                                    function refreshCsrf(csrf) {
-                                        if (!csrf || !csrf.name || !csrf.hash) { return; }
-                                        csrfName = csrf.name;
-                                        csrfHash = csrf.hash;
-                                        var fields = document.getElementsByName(csrf.name);
-                                        for (var i = 0; i < fields.length; i++) { fields[i].value = csrf.hash; }
-                                    }
-
-                                    function saveCoords(lat, lng) {
-                                        setStatus('Menyimpan lokasi...', 'wait');
-
-                                        var body = new URLSearchParams();
-                                        body.append(csrfName, csrfHash);
-                                        body.append('latitude', lat.toFixed(7));
-                                        body.append('longitude', lng.toFixed(7));
-
-                                        fetch(url, {
-                                            method: 'POST',
-                                            credentials: 'same-origin',
-                                            headers: { 'X-Requested-With': 'XMLHttpRequest', 'Accept': 'application/json' },
-                                            body: body
-                                        }).then(function (res) {
-                                            return res.json();
-                                        }).then(function (data) {
-                                            refreshCsrf(data.csrf);
-                                            if (data.success) {
-                                                savedEl.value = '1';
-                                                showSaved(data.mapsUrl);
-                                            } else {
-                                                setStatus(data.message || 'Lokasi gagal disimpan.', 'err');
-                                            }
-                                        }).catch(function () {
-                                            setStatus('Lokasi gagal disimpan (sesi atau keamanan halaman kedaluwarsa). Muat ulang halaman lalu coba lagi.', 'err');
-                                        }).then(function () {
-                                            btn.disabled = false;
-                                        });
-                                    }
-
-                                    btn.addEventListener('click', function () {
-                                        if (!('geolocation' in navigator)) {
-                                            setStatus('Browser Anda tidak mendukung layanan lokasi. Gunakan link Google Maps.', 'err');
-                                            return;
-                                        }
-                                        if (window.isSecureContext === false) {
-                                            setStatus('Layanan lokasi hanya berfungsi di halaman HTTPS. Gunakan link Google Maps.', 'err');
-                                            return;
-                                        }
-                                        if (savedEl.value === '1' &&
-                                            !window.confirm('Lokasi pengiriman sudah tersimpan. Ganti dengan lokasi Anda saat ini?')) {
-                                            return;
-                                        }
-
-                                        btn.disabled = true;
-                                        setStatus('Meminta izin dan mencari lokasi...', 'wait');
-
-                                        navigator.geolocation.getCurrentPosition(function (pos) {
-                                            var lat = pos.coords.latitude;
-                                            var lng = pos.coords.longitude;
-                                            if (typeof lat !== 'number' || typeof lng !== 'number' ||
-                                                !isFinite(lat) || !isFinite(lng) ||
-                                                lat < -90 || lat > 90 || lng < -180 || lng > 180) {
-                                                setStatus('Koordinat dari perangkat tidak valid. Silakan coba lagi.', 'err');
-                                                btn.disabled = false;
-                                                return;
-                                            }
-                                            saveCoords(lat, lng);
-                                        }, function (err) {
-                                            setStatus(geoErrors[err.code] || 'Gagal mendapatkan lokasi. Silakan coba lagi.', 'err');
-                                            btn.disabled = false;
-                                        }, { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 });
-                                    });
-                                })();
-                                </script>
 
                                 <!-- Link Google Maps -->
                                 <div class="col-md-6">
@@ -392,6 +290,106 @@ document.getElementById('avatarInput').addEventListener('change', function() {
         reader.readAsDataURL(file);
     }
 });
+</script>
+
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+<script>
+(function () {
+    var mapElement = document.getElementById('deliveryMap');
+    if (!mapElement || typeof L === 'undefined') return;
+
+    var latInput = document.getElementById('latitude');
+    var lngInput = document.getElementById('longitude');
+    var statusEl = document.getElementById('addressSearchStatus');
+    var resultsEl = document.getElementById('addressSearchResults');
+    var searchInput = document.getElementById('addressSearch');
+    var savedLat = parseFloat(latInput.value);
+    var savedLng = parseFloat(lngInput.value);
+    var hasSaved = Number.isFinite(savedLat) && Number.isFinite(savedLng);
+    var initialLat = hasSaved ? savedLat : -7.1007242;
+    var initialLng = hasSaved ? savedLng : 109.9178298;
+
+    var map = L.map('deliveryMap').setView([initialLat, initialLng], hasSaved ? 16 : 12);
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        maxZoom: 19,
+        attribution: '&copy; OpenStreetMap contributors'
+    }).addTo(map);
+
+    var marker = L.marker([initialLat, initialLng], { draggable: true }).addTo(map);
+
+    function setPoint(lat, lng, label) {
+        latInput.value = Number(lat).toFixed(7);
+        lngInput.value = Number(lng).toFixed(7);
+        marker.setLatLng([lat, lng]);
+        document.getElementById('selectedCoordinates').textContent =
+            (label ? label + ' — ' : 'Titik dipilih: ') +
+            Number(lat).toFixed(7) + ', ' + Number(lng).toFixed(7);
+    }
+
+    marker.on('dragend', function () {
+        var point = marker.getLatLng();
+        setPoint(point.lat, point.lng);
+    });
+    map.on('click', function (event) {
+        setPoint(event.latlng.lat, event.latlng.lng);
+    });
+
+    function renderResults(items) {
+        resultsEl.innerHTML = '';
+        if (!items || !items.length) {
+            statusEl.textContent = 'Tidak ada alamat yang cocok. Coba kata kunci yang lebih spesifik.';
+            return;
+        }
+        statusEl.textContent = 'Pilih salah satu hasil pencarian:';
+        items.forEach(function (item) {
+            var button = document.createElement('button');
+            button.type = 'button';
+            button.className = 'list-group-item list-group-item-action text-left';
+            button.textContent = item.label;
+            button.addEventListener('click', function () {
+                setPoint(item.latitude, item.longitude, item.label);
+                map.setView([item.latitude, item.longitude], 17);
+                resultsEl.innerHTML = '';
+                statusEl.textContent = 'Lokasi dipilih. Geser pin jika titik rumah belum tepat.';
+            });
+            resultsEl.appendChild(button);
+        });
+    }
+
+    function searchAddress() {
+        var query = searchInput.value.trim();
+        if (query.length < 3) {
+            statusEl.textContent = 'Masukkan minimal 3 karakter untuk mencari alamat.';
+            return;
+        }
+        statusEl.textContent = 'Mencari alamat...';
+        resultsEl.innerHTML = '';
+        fetch('<?= site_url('account/profile/search-address') ?>?q=' + encodeURIComponent(query), {
+            headers: { 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
+            credentials: 'same-origin'
+        }).then(function (response) {
+            return response.json().then(function (data) {
+                if (!response.ok) throw new Error(data.message || 'Pencarian alamat gagal.');
+                return data;
+            });
+        }).then(function (data) {
+            renderResults(data.results || []);
+        }).catch(function (error) {
+            statusEl.textContent = error.message || 'Pencarian alamat gagal. Coba lagi.';
+        });
+    }
+
+    document.getElementById('btnSearchAddress').addEventListener('click', searchAddress);
+    searchInput.addEventListener('keydown', function (event) {
+        if (event.key === 'Enter') {
+            event.preventDefault();
+            searchAddress();
+        }
+    });
+
+    setTimeout(function () { map.invalidateSize(); }, 250);
+})();
 </script>
 
 <?= $this->endSection() ?>
