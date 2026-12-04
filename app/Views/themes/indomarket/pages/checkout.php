@@ -95,18 +95,19 @@ $user = $user ?? null;
                                     </label>
                                     <textarea id="alamat_pengiriman"
                                             name="alamat_pengiriman"
-                                            class="form-control <?= session('errors.alamat_pengiriman') ? 'is-invalid' : '' ?>"
+                                            class="form-control bg-light <?= session('errors.alamat_pengiriman') ? 'is-invalid' : '' ?>"
                                             rows="3"
-                                            placeholder="Jl. ..., RT/RW, Kelurahan, Kecamatan, Kota, Provinsi, Kode Pos"
-                                            required><?= old('alamat_pengiriman') ?? esc($user->address ?? '') ?></textarea>
+                                            placeholder="Lengkapi alamat di profil"
+                                            readonly
+                                            required><?= esc($user->address ?? '') ?></textarea>
                                     <?php if (session('errors.alamat_pengiriman')): ?>
                                         <div class="invalid-feedback"><?= session('errors.alamat_pengiriman') ?></div>
                                     <?php endif; ?>
 
                                     <small class="text-muted d-block">
                                         <i class="fa fa-info-circle mr-1"></i>
-                                        Alamat diambil dari profil Anda dan masih bisa diubah untuk pesanan ini.
-                                        <a href="<?= site_url('account/profile') ?>" target="_blank" rel="noopener">Edit alamat di profil</a>
+                                        Alamat dan titik pin diambil dari profil agar perhitungan rute sesuai lokasi tujuan.
+                                        <a href="<?= site_url('account/profile') ?>" target="_blank" rel="noopener">Ubah alamat dan pin di profil</a>
                                         (muat ulang halaman ini setelah menyimpan).
                                     </small>
 
