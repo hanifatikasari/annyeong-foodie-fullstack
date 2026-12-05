@@ -161,7 +161,6 @@ $user = $user ?? $currentUser ?? null;
                                                 <button type="button" id="btnCurrentLocation" class="btn btn-sm btn-outline-success">
                                                     <i class="fa fa-crosshairs mr-1"></i> Gunakan Lokasi Saya
                                                 </button>
-                                                <small class="text-muted">Izinkan akses lokasi pada browser saat diminta.</small>
                                             </div>
                                             <div id="addressSearchStatus" class="small text-muted mb-2" aria-live="polite"></div>
                                             <div id="addressSearchResults" class="list-group mb-3"></div>

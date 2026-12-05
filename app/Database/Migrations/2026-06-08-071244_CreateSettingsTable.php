@@ -77,7 +77,7 @@ class CreateSettingsTable extends Migration
             ],
             [
                 'setting_key'   => 'manual_account_name',
-                'setting_value' => 'Annyeong Foodie',
+                'setting_value' => 'Batterbit',
                 'setting_group' => 'payment',
                 'label'         => 'Nama Pemilik Rekening',
             ],

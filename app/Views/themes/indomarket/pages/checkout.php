@@ -45,7 +45,7 @@ $user = $user ?? null;
 
                     <!-- Data Penerima -->
                     <div class="card shadow-sm border-0 mb-3">
-                        <div class="card-header bg-primary text-white border-0">
+                        <div class="card-header bg-primary border-0">
                             <h6 class="mb-0 font-weight-bold">
                                 <i class="fa fa-map-marker mr-2"></i>Data Pengiriman
                             </h6>
@@ -106,7 +106,6 @@ $user = $user ?? null;
 
                                     <small class="text-muted d-block">
                                         <i class="fa fa-info-circle mr-1"></i>
-                                        Alamat dan titik pin diambil dari profil agar perhitungan rute sesuai lokasi tujuan.
                                         <a href="<?= site_url('account/profile') ?>" target="_blank" rel="noopener">Ubah alamat dan pin di profil</a>
                                         (muat ulang halaman ini setelah menyimpan).
                                     </small>
@@ -177,7 +176,7 @@ $user = $user ?? null;
 
                     <!-- Metode Pembayaran -->
                     <div class="card shadow-sm border-0">
-                        <div class="card-header bg-primary text-white border-0">
+                        <div class="card-header bg-primary border-0">
                             <h6 class="mb-0 font-weight-bold">
                                 <i class="fa fa-credit-card mr-2"></i>Metode Pembayaran
                             </h6>
@@ -283,7 +282,7 @@ $user = $user ?? null;
                 <div class="col-lg-5">
                     <div class="card shadow-sm border-0 sticky-top" style="top:20px;">
                         <div class="card-header bg-primary border-0">
-                            <h6 class="mb-0 font-weight-bold text-white">
+                            <h6 class="mb-0 font-weight-bold">
                                 <i class="fa fa-list-alt mr-2"></i>
                                 Ringkasan Pesanan
                             </h6>

@@ -10,27 +10,26 @@
                 </h2>
                 <p class="lead text-muted">
                     From Batter to Bite — dibuat dengan hangat,
-                    dinikmati di setiap momen.
+                    dinikmati di setiap saat.
                 </p>
                 <p>
                     Batterbit adalah usaha bakery rumahan yang menghadirkan
                     beragam roti dan kue untuk menemani keseharianmu.
-                    Berawal dari dapur keluarga, kami percaya bahwa camilan
+                    Berawal dari dapur rumahan, kami percaya bahwa camilan
                     sederhana pun bisa membawa kebahagiaan, baik untuk
                     dinikmati sendiri, dibagikan bersama orang tersayang,
                     maupun melengkapi momen spesial.
                 </p>
                 <p>
-                    Dari roti manis dan soft bun hingga bolu, mini pizza,
-                    serta kue untuk berbagai acara, setiap produk kami hadir
+                    Dari roti manis, soft bun, bolu, mini pizza,
+                    hingga kue untuk berbagai acara. Setiap produk kami hadir
                     dengan perhatian pada rasa, kualitas, dan harga yang
                     tetap bersahabat.
                 </p>
                 <p>
                     Bagi kami, Batterbit bukan sekadar tentang adonan yang
                     menjadi roti dan kue. Ini tentang kehangatan yang tumbuh
-                    dari dapur keluarga, kebahagiaan dalam setiap gigitan,
-                    dan momen sederhana yang menjadi lebih berkesan ketika
+                    dari dapur rumahan yang sederhana dan menjadi lebih berkesan ketika
                     dibagikan.
                 </p>
 
@@ -50,7 +49,7 @@
                 </div>
             </div>
             <div class="col-md-6 text-center">
-                <img src="<?= base_url('themes/indomarket/assets/img/slides/slide1.jpg') ?>" class="img-fluid rounded shadow" alt="Annyeong Foodie">
+                <img src="<?= base_url('themes/indomarket/assets/img/slides/slide1.png') ?>" class="img-fluid rounded shadow" alt="Batterbit" />
             </div>
         </div>
 

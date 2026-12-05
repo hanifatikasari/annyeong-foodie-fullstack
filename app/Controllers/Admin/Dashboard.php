@@ -18,7 +18,7 @@ class Dashboard extends BaseController
         $canViewReports = $this->auth->inGroup(['admin', 'pemilik']);
 
         $data = [
-            'title'               => 'Dashboard Annyeong Foodie',
+            'title'               => 'Dashboard Batterbit',
             'currentAdminMenu'    => 'dashboard',
             'currentAdminSubMenu' => 'dashboard',
 

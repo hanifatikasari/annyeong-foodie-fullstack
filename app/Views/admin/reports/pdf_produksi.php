@@ -93,9 +93,9 @@
 </head>
 <body>
     <div class="header">
-        <h2>ANNYEONG FOODIE</h2>
+        <h2>BATTERBIT</h2>
         <div>
-            Jl. Walisongo, Ruko Triumphant Futsal Bawang, Kabupaten Batang, Jawa Tengah 51274
+            Jl. Sunan Ampel, Ds. Bawang, Kabupaten Batang, Jawa Tengah 51274
         </div>
         <div>
             Telp. 085879505277

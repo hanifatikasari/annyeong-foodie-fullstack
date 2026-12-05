@@ -10,7 +10,7 @@ class Auth extends \IonAuth\Controllers\Auth
 
     public function login()
     {
-        $this->data['title'] = "Login - Annyeong Foodie";
+        $this->data['title'] = "Login - Batterbit";
         $this->data['message'] = $this->session->getFlashdata('message');
 
         // Setup variabel untuk form_input() agar sesuai dengan tampilan E-Bisnis
@@ -81,7 +81,7 @@ class Auth extends \IonAuth\Controllers\Auth
             return parent::forgot_password();
         }
 
-        $this->data['title'] = "Forgot Password - Annyeong Foodie";
+        $this->data['title'] = "Forgot Password - Batterbit";
         
         // Setting validasi (bisa disesuaikan dengan config IonAuth)
         $this->data['type'] = config('IonAuth')->identity;

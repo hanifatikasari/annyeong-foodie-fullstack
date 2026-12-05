@@ -47,9 +47,8 @@
 <body>
 
     <div class="header">
-        <h2>ANNYEONG FOODIE</h2>
-        Jl. Walisongo, Ruko Triumphant Futsal Bawang<br>
-        Kabupaten Batang, Jawa Tengah
+        <h2>BATTERBIT</h2>
+        Jl. Sunan Ampel, Ds. Bawang, Kabupaten Batang, Jawa Tengah
         <h3>LAPORAN ABSENSI PEGAWAI</h3>
     </div>
 

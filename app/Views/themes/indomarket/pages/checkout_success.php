@@ -172,16 +172,16 @@
         </h5>
 
         <h3 class="text-primary">
-            BCA
+            BRI
         </h3>
 
         <h2 class="font-weight-bold text-dark">
-            1234567890
+            582001055057532
         </h2>
 
         <p class="mb-1">
             a.n.
-            <strong>Annyeong Foodie</strong>
+            <strong>Batterbit</strong>
         </p>
 
         <h5 class="mt-3">
