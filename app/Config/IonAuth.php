@@ -195,8 +195,7 @@ class IonAuth extends \CodeIgniter\Config\BaseConfig
 		'SMTPCrypto'  => 'tls',
 		'mailType'    => 'html',
 		'charset'     => 'UTF-8',
-		'newline'     => "\\r\\n",
-		'CRLF'        => "\\r\\n",
+
 	];
 
 	/**
