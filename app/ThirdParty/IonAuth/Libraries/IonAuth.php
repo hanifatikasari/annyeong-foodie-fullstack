@@ -114,50 +114,81 @@ class IonAuth
 	 * @return array|boolean
 	 * @author Mathew
 	 */
-	public function forgottenPassword(string $identity)
-	{
-		// Retrieve user information
-		$user = $this->where($this->ionAuthModel->identityColumn, $identity)
-					 ->where('active', 1)
-					 ->users()->row();
+	
+public function forgottenPassword(string $identity)
+{
+    log_message('error', '[RESET DEBUG] forgottenPassword() DIPANGGIL.');
 
-		if ($user)
-		{
-			// Generate code
-			$code = $this->ionAuthModel->forgottenPassword($identity);
+    // 1. Cari akun aktif
+    $user = $this->where($this->ionAuthModel->identityColumn, $identity)
+                 ->where('active IS NOT NULL', null, false)
+                 ->users()->row();
 
-			if ($code)
-			{
-				$data = [
-					'identity'              => $identity,
-					'forgottenPasswordCode' => $code,
-				];
+    if (!$user) {
+        log_message('error', '[RESET DEBUG] Akun tidak ditemukan atau tidak aktif.');
+        $this->setError('IonAuth.forgot_password_unsuccessful');
+        return false;
+    }
 
-				if (! $this->config->useCiEmail)
-				{
-					$this->setMessage('IonAuth.forgot_password_successful');
-					return $data;
-				}
-				else
-				{
-					$message = view($this->config->emailTemplates . $this->config->emailForgotPassword, $data);
-					$this->email->clear();
-					$this->email->setFrom($this->config->adminEmail, $this->config->siteTitle);
-					$this->email->setTo($user->email);
-					$this->email->setSubject($this->config->siteTitle . ' - ' . lang('IonAuth.email_forgotten_password_subject'));
-					$this->email->setMessage($message);
-					if ($this->email->send())
-					{
-						$this->setMessage('IonAuth.forgot_password_successful');
-						return true;
-					}
-				}
-			}
-		}
+    log_message('error', '[RESET DEBUG] Akun ditemukan.');
 
-		$this->setError('IonAuth.forgot_password_unsuccessful');
-		return false;
-	}
+    // 2. Buat token reset password
+    $code = $this->ionAuthModel->forgottenPassword($identity);
+
+    if (!$code) {
+        log_message('error', '[RESET DEBUG] Gagal membuat token reset password.');
+        $this->setError('IonAuth.forgot_password_unsuccessful');
+        return false;
+    }
+
+    log_message('error', '[RESET DEBUG] Token berhasil dibuat.');
+
+    // 3. Siapkan data email
+    $data = [
+        'identity'              => $identity,
+        'forgottenPasswordCode' => $code,
+    ];
+
+    if (!$this->config->useCiEmail) {
+        log_message('error', '[RESET DEBUG] useCiEmail bernilai false.');
+        $this->setMessage('IonAuth.forgot_password_successful');
+        return $data;
+    }
+
+    // 4. Siapkan email
+    $message = view(
+        $this->config->emailTemplates . $this->config->emailForgotPassword,
+        $data
+    );
+
+    $this->email->clear();
+    $this->email->setFrom($this->config->adminEmail, $this->config->siteTitle);
+    $this->email->setTo($user->email);
+    $this->email->setSubject(
+        $this->config->siteTitle . ' - ' .
+        lang('IonAuth.email_forgotten_password_subject')
+    );
+    $this->email->setMessage($message);
+
+    log_message('error', '[RESET DEBUG] Mulai mengirim email SMTP.');
+
+    // 5. Kirim email
+    if ($this->email->send()) {
+        log_message('error', '[RESET DEBUG] Email berhasil dikirim.');
+        $this->setMessage('IonAuth.forgot_password_successful');
+        return true;
+    }
+
+    log_message(
+        'error',
+        '[RESET DEBUG] SMTP FAILURE: ' .
+        strip_tags($this->email->printDebugger(['headers', 'subject']))
+    );
+
+    $this->setError('IonAuth.forgot_password_unsuccessful');
+    return false;
+}
+
 
 	/**
 	 * Forgotten password check

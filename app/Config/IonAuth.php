@@ -202,7 +202,7 @@ class IonAuth extends \CodeIgniter\Config\BaseConfig
 		'SMTPUser'    => 'hanifatikasari03@gmail.com',
 		'SMTPPass'    => '',
 		'SMTPPort'    => 587,
-		'SMTPTimeout' => 15,
+		'SMTPTimeout' => 15, // in seconds
 		'SMTPCrypto'  => 'tls',
 		'mailType'    => 'html',
 		'charset'     => 'UTF-8',
