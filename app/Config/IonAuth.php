@@ -28,6 +28,17 @@ namespace Config;
  */
 class IonAuth extends \CodeIgniter\Config\BaseConfig
 {
+	public function __construct()
+	{
+		parent::__construct();
+
+		$this->adminEmail = env('email.fromEmail', 'hanifatikasari03@gmail.com');
+		$this->emailConfig['SMTPHost'] = env('email.SMTPHost', 'smtp.gmail.com');
+		$this->emailConfig['SMTPUser'] = env('email.SMTPUser', 'hanifatikasari03@gmail.com');
+		$this->emailConfig['SMTPPass'] = env('email.SMTPPass', '');
+		$this->emailConfig['SMTPPort'] = (int) env('email.SMTPPort', 587);
+	}
+
 
 	/**
 	 * Database group name option.
