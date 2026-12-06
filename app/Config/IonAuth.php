@@ -144,7 +144,7 @@ class IonAuth extends \CodeIgniter\Config\BaseConfig
 	 | This is an arbitrary (long) value to protect against DOS attack.
 	 */
 	public $siteTitle                = 'Batterbit';       // Site Title, example.com
-	public $adminEmail               = env('email.fromEmail', 'batterbit@gmail.com'); // Admin Email, admin@example.com
+	public $adminEmail               = 'hanifatikasari03@gmail.com'; // Admin Email, admin@example.com
 	public $defaultGroup             = 'pelanggan';           // Default group, use name
 	public $adminGroup               = 'admin';             // Default administrators group, use name
 	public $identity                 = 'email';             /* You can use any unique column in your table as identity column.
@@ -187,10 +187,10 @@ class IonAuth extends \CodeIgniter\Config\BaseConfig
 	public $useCiEmail  = true; // Use CodeIgniter Email with Gmail SMTP.
 	public $emailConfig = [
 		'protocol'    => 'smtp',
-		'SMTPHost'    => env('email.SMTPHost', 'smtp.gmail.com'),
-		'SMTPUser'    => env('email.SMTPUser', 'batterbit@gmail.com'),
-		'SMTPPass'    => env('email.SMTPPass', ''),
-		'SMTPPort'    => (int) env('email.SMTPPort', 587),
+		'SMTPHost'    => 'smtp.gmail.com',
+		'SMTPUser'    => 'hanifatikasari03@gmail.com',
+		'SMTPPass'    => '',
+		'SMTPPort'    => 587,
 		'SMTPTimeout' => 15,
 		'SMTPCrypto'  => 'tls',
 		'mailType'    => 'html',
