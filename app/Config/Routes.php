@@ -25,6 +25,8 @@ $routes->group('auth', function($routes) {
     $routes->get('logout', 'Auth::logout');
     $routes->get('forgot_password', 'Auth::forgot_password');
     $routes->post('forgot_password', 'Auth::forgot_password');
+    $routes->get('reset_password/(:segment)', 'Auth::reset_password/$1');
+    $routes->post('reset_password/(:segment)', 'Auth::reset_password/$1');
     $routes->get('create_user', 'Auth::create_user');
     $routes->post('create_user', 'Auth::create_user');
     $routes->get('change_password', 'Auth::change_password');
