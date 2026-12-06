@@ -136,7 +136,7 @@
                                     <?php if (($order->pembayaran ?? '') === 'QRIS'): ?>
                                         <li>Scan QR Code di aplikasi dompet digital Anda.</li>
                                     <?php else: ?>
-                                        <li>Transfer ke <strong>BCA: 1234567890 a/n batterbit</strong></li>
+                                        <li>Transfer ke <strong>BRI: 582001055057532 a/n hanifatikasari</strong></li>
                                     <?php endif; ?>
                                     <li>Klik tombol <strong>"Upload Bukti Bayar"</strong> di bawah.</li>
                                     <li>Tunggu verifikasi dari tim kami (1-3 jam kerja).</li>
@@ -149,7 +149,7 @@
                                         <h5 class="font-weight-bold mb-3">
                                             Scan QRIS Berikut
                                         </h5>
-                                        <img src="<?= base_url('themes/indomarket/assets/img/qris.png') ?>"
+                                        <img src="<?= base_url('themes/indomarket/assets/img/qris.jpeg') ?>"
                                             alt="QRIS"
                                             class="img-fluid"
                                             style="max-width:280px;">

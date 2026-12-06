@@ -69,7 +69,7 @@ $currentAdminSubMenu = $currentAdminSubMenu ?? '';
                     <li class="nav-item">
                         <a href="<?= site_url('admin/activity-log') ?>"
                            class="nav-link <?= ($currentAdminMenu == 'activity_log') ? 'active' : '' ?>">
-                            <i class="nav-icon fas fa-history text-info"></i>
+                            <i class="nav-icon fas fa-history"></i>
                             <p>Log Aktivitas</p>
                         </a>
                     </li>
