@@ -143,8 +143,8 @@ class IonAuth extends \CodeIgniter\Config\BaseConfig
 	 | The library will fail for empty password or password size above 4096 bytes.
 	 | This is an arbitrary (long) value to protect against DOS attack.
 	 */
-	public $siteTitle                = 'Example.com';       // Site Title, example.com
-	public $adminEmail               = 'admin@example.com'; // Admin Email, admin@example.com
+	public $siteTitle                = 'Batterbit';       // Site Title, example.com
+	public $adminEmail               = env('email.fromEmail', 'batterbit@gmail.com'); // Admin Email, admin@example.com
 	public $defaultGroup             = 'pelanggan';           // Default group, use name
 	public $adminGroup               = 'admin';             // Default administrators group, use name
 	public $identity                 = 'email';             /* You can use any unique column in your table as identity column.
@@ -184,9 +184,19 @@ class IonAuth extends \CodeIgniter\Config\BaseConfig
 	 | 	  'file' = Use the default CI config or use from a config file
 	 | 	  array  = Manually set your email config settings
 	 */
-	public $useCiEmail  = false; // Send Email using the builtin CI email class, if false it will return the code and the identity
+	public $useCiEmail  = true; // Use CodeIgniter Email with Gmail SMTP.
 	public $emailConfig = [
-		'mailType' => 'html',
+		'protocol'    => 'smtp',
+		'SMTPHost'    => env('email.SMTPHost', 'smtp.gmail.com'),
+		'SMTPUser'    => env('email.SMTPUser', 'batterbit@gmail.com'),
+		'SMTPPass'    => env('email.SMTPPass', ''),
+		'SMTPPort'    => (int) env('email.SMTPPort', 587),
+		'SMTPTimeout' => 15,
+		'SMTPCrypto'  => 'tls',
+		'mailType'    => 'html',
+		'charset'     => 'UTF-8',
+		'newline'     => "\\r\\n",
+		'CRLF'        => "\\r\\n",
 	];
 
 	/**
@@ -196,7 +206,7 @@ class IonAuth extends \CodeIgniter\Config\BaseConfig
 	 *
 	 * @var string
 	 */
-	public $emailTemplates = 'IonAuth\\Views\\auth\\email\\';
+	public $emailTemplates = 'auth/email/';
 
 	/**
 	 * -------------------------------------------------------------------------
