@@ -6,8 +6,19 @@ use CodeIgniter\Config\BaseConfig;
 
 class Email extends BaseConfig
 {
-    public string $fromEmail  = env('email.fromEmail', 'batterbit@gmail.com');
-    public string $fromName   = env('email.fromName', 'Batterbit');
+    public function __construct()
+    {
+        parent::__construct();
+        $this->fromEmail = env('email.fromEmail', 'hanifatikasari03@gmail.com');
+        $this->fromName = env('email.fromName', 'Batterbit');
+        $this->protocol = env('email.protocol', 'smtp');
+        $this->SMTPHost = env('email.SMTPHost', 'smtp.gmail.com');
+        $this->SMTPUser = env('email.SMTPUser', 'hanifatikasari03@gmail.com');
+        $this->SMTPPass = env('email.SMTPPass', '');
+        $this->SMTPPort = (int) env('email.SMTPPort', 587);
+    }
+    public string $fromEmail  = 'hanifatikasari03@gmail.com';
+    public string $fromName   = 'Batterbit';
     public string $recipients = '';
 
     /**
@@ -28,22 +39,22 @@ class Email extends BaseConfig
     /**
      * SMTP Server Hostname
      */
-    public string $SMTPHost = env('email.SMTPHost', 'smtp.gmail.com');
+    public string $SMTPHost = 'smtp.gmail.com';
 
     /**
      * SMTP Username
      */
-    public string $SMTPUser = env('email.SMTPUser', 'batterbit@gmail.com');
+    public string $SMTPUser = 'hanifatikasari03@gmail.com';
 
     /**
      * SMTP Password
      */
-    public string $SMTPPass = env('email.SMTPPass', '');
+    public string $SMTPPass = '';
 
     /**
      * SMTP Port
      */
-    public int $SMTPPort = (int) env('email.SMTPPort', 587);
+    public int $SMTPPort = 587;
 
     /**
      * SMTP Timeout (in seconds)
